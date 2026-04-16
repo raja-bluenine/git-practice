@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Ticket - Advanced</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+}
+
+.container {
+  width: 1000px;
+  margin: 20px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.section {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.section-header {
+  padding: 12px;
+  background: #f1f5f9;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.section-body {
+  padding: 15px;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.field {
+  flex: 1;
+}
+
+label {
+  font-size: 13px;
+  color: #555;
+  display: block;
+  margin-bottom: 5px;
+}
+
+select, input, textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* SLA */
+.sla-box {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 10px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.green { background: #dcfce7; color: #16a34a; }
+.red { background: #fee2e2; color: #dc2626; }
+
+/* Buttons */
+button {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button:hover {
+  background: #f1f5f9;
+}
+
+.primary {
+  background: #2563eb;
+  color: white;
+  border: none;
+}
+
+.actions {
+  text-align: right;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Create New Ticket</h2>
+
+<!-- CATEGORY -->
+<div class="section">
+<div class="section-header" onclick="toggleSection('catBody')">Category</div>
+<div class="section-body" id="catBody">
+<div id="categoryContainer">
+<div class="row">
+<div class="field">
+<label>Category Level 1</label>
+<select onchange="addCategoryLevel()">
+<option>Select</option>
+<option>Technical</option>
+<option>Billing</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TICKET FIELDS -->
+<div class="section">
+<div class="section-header" onclick="toggleSection('ticketBody')">Ticket Fields</div>
+<div class="section-body" id="ticketBody">
+
+<div class="row">
+<div class="field">
+<label>Customer Type</label>
+<select>
+<option>Select</option>
+<option>New</option>
+<option>Existing</option>
+</select>
+</div>
+
+<div class="field">
+<label>Issue Type</label>
+<select multiple>
+<option>Login</option>
+<option>Call Drop</option>
+</select>
+</div>
+</div>
+
+<div class="field">
+<label>Remarks</label>
+<textarea rows="2"></textarea>
+</div>
+
+</div>
+</div>
+
+<!-- PRIORITY -->
+<div class="section">
+<div class="section-body">
+<label>Priority</label>
+<select>
+<option>Select</option>
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+</div>
+</div>
+
+<!-- SUBJECT -->
+<div class="field">
+<label>Subject</label>
+<input type="text">
+</div>
+
+<!-- SLA -->
+<div class="sla-box">
+<strong>SLA Status:</strong>
+<span class="badge green">✅ SLA Applied</span>
+<button onclick="toggleSLA()">Get Resolution Time</button>
+
+<div id="slaDetails" style="display:none;">
+<p><strong>Resolution By:</strong> 01 Apr 2026 6:30 PM</p>
+<p><strong>Expected:</strong> 01 Apr 2026 3:30 PM</p>
+<div style="font-size:12px;color:#666;">
+        Based on History of Similar Tickets </div>
+</div>
+
+</div>
+
+<!-- NOTIFICATION -->
+<div class="section">
+<div class="section-header" onclick="toggleSection('notifBody')">Notification Configuration</div>
+<div class="section-body" id="notifBody">
+
+<label><input type="checkbox" onchange="toggleChannel('email')"> Email</label>
+<label><input type="checkbox" onchange="toggleChannel('sms')"> SMS</label>
+
+<div id="channelContainer"></div>
+
+</div>
+</div>
+
+<!-- DESCRIPTION -->
+<div class="field">
+<label>Description</label>
+<textarea rows="4"></textarea>
+</div>
+
+<!-- CLOSE -->
+<label><input type="checkbox"> Close Ticket</label>
+
+<!-- ATTACH -->
+<div>
+<label>Attach Files</label>
+<input type="file">
+</div>
+
+<!-- ACTIONS -->
+<div class="actions">
+<button>Close</button>
+<button class="primary">Create</button>
+</div>
+
+</div>
+
+<script>
+function toggleSection(id){
+  let el = document.getElementById(id);
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function toggleSLA(){
+  let el = document.getElementById("slaDetails");
+  el.style.display = el.style.display === "block" ? "none" : "block";
+}
+
+/* CATEGORY */
+let level=1;
+function addCategoryLevel(){
+ if(level>=4) return;
+ level++;
+ let div=document.createElement("div");
+ div.className="row";
+ div.innerHTML=`<div class="field">
+<label>Category Level ${level}</label>
+<select onchange="addCategoryLevel()">
+<option>Select</option>
+<option>Sub1</option>
+<option>Sub2</option>
+</select></div>`;
+ document.getElementById("categoryContainer").appendChild(div);
+}
+
+/* CHANNEL */
+function toggleChannel(channel){
+ let container=document.getElementById("channelContainer");
+ let existing=document.getElementById(channel);
+
+ if(existing){ existing.remove(); return; }
+
+ let div=document.createElement("div");
+ div.className="sla-box";
+ div.id=channel;
+
+ div.innerHTML=`
+<h4>${channel.toUpperCase()}</h4>
+
+<div class="row">
+<div class="field">
+<label>Template</label>
+<select>
+<option>Select</option>
+<option>Abandoned_FC</option>
+</select>
+</div>
+
+<div class="field">
+<label>Recipient Groups</label>
+<select onchange="renderRecipients('${channel}',this)">
+<option value="">Select</option>
+<option value="agent">Agent</option>
+<option value="manager">Manager</option>
+</select>
+</div>
+</div>
+
+<div id="${channel}_recipients"></div>
+
+<label><input type="checkbox"> Customer Copy</label>
+<label><input type="checkbox" onclick="toggleOther('${channel}')"> Others</label>
+
+<div id="${channel}_other" style="display:none;">
+<textarea placeholder="Enter ${channel==='email'?'emails':'numbers'} separated by comma"></textarea>
+</div>
+`;
+
+ container.appendChild(div);
+}
+
+function renderRecipients(channel,select){
+ let val=select.value;
+ let data={
+  agent:["Agent1","Agent2"],
+  manager:["Manager1","Manager2"]
+ };
+
+ let html=`<select multiple>`;
+ html+=`<optgroup label="${val.toUpperCase()}">`;
+ data[val]?.forEach(i=>{html+=`<option>${i}</option>`});
+ html+=`</optgroup></select>`;
+
+ document.getElementById(channel+"_recipients").innerHTML=html;
+}
+
+function toggleOther(channel){
+ let el=document.getElementById(channel+"_other");
+ el.style.display=el.style.display==="block"?"none":"block";
+}
+</script>
+
+</body>
+</html>
